@@ -5,9 +5,10 @@
 //
 // The X and Y axes of the stick are read through AIN0 and AIN1 of an ADS1115
 // and processed by pip_core (lib/pip_core, copied unchanged from
-// mecha-org/mecha-pivot-pip-zephyr), as in the Zephyr driver of that
-// repository used by the ZMK and gamepad firmware. The ADS1115 is configured
-// as by Zephyr's ADS1x1x driver with the settings of the ZMK firmware.
+// mecha-org/mecha-pivot-pip-zephyr at 1972e2e), as in the Zephyr driver of
+// that repository used by the ZMK and gamepad firmware. The ADS1115 is
+// configured as by Zephyr's ADS1x1x driver with the settings of the ZMK
+// firmware.
 //
 // Conversions are not waited for: each call of
 // pointing_device_driver_get_report() moves the sampling one step on, so the
@@ -33,15 +34,26 @@
 #define ADS1115_MUX_AIN0 4
 #define ADS1115_MUX_AIN1 5
 #define ADS1115_PGA_2048 2
-#define ADS1115_DR_128 4
+
+// ADS1115 data rate code, 0 to 7 (8 to 860 samples per second), as the
+// acquisition time in ticks of Zephyr's ADS1x1x driver; 4 (128 SPS) is the
+// driver's default
+#ifndef PIVOT_PIP_ADS1115_DATA_RATE
+#    define PIVOT_PIP_ADS1115_DATA_RATE 4
+#endif
+#if PIVOT_PIP_ADS1115_DATA_RATE < 0 || PIVOT_PIP_ADS1115_DATA_RATE > 7
+#    error "PIVOT_PIP_ADS1115_DATA_RATE must be 0 to 7"
+#endif
 
 // Start a single-shot conversion of one single-ended input with the settings
-// of Zephyr's ADS1x1x driver: gain 1 (+-2.048 V), 128 SPS, comparator mode bit
-#define ADS1115_CONFIG(mux) (ADS1115_CONFIG_OS | ADS1115_CONFIG_MUX(mux) | ADS1115_CONFIG_PGA(ADS1115_PGA_2048) | ADS1115_CONFIG_MODE_SINGLE_SHOT | ADS1115_CONFIG_DR(ADS1115_DR_128) | ADS1115_CONFIG_COMP_MODE)
+// of Zephyr's ADS1x1x driver: gain 1 (+-2.048 V), comparator mode bit
+#define ADS1115_CONFIG(mux) (ADS1115_CONFIG_OS | ADS1115_CONFIG_MUX(mux) | ADS1115_CONFIG_PGA(ADS1115_PGA_2048) | ADS1115_CONFIG_MODE_SINGLE_SHOT | ADS1115_CONFIG_DR(PIVOT_PIP_ADS1115_DATA_RATE) | ADS1115_CONFIG_COMP_MODE)
 
-// Conversion time at 128 SPS (7813 us in Zephyr's driver), in timer
-// milliseconds; after it the OS bit is polled until the conversion is done
-#define ADS1115_CONVERSION_MS 8
+// Conversion time per data rate code (ADS111X_ODR_DELAY_US in Zephyr's
+// driver), rounded up to timer milliseconds; after it the OS bit is polled
+// until the conversion is done
+static const uint8_t ads1115_conversion_ms[] = {125, 63, 32, 16, 8, 4, 3, 2};
+#define ADS1115_CONVERSION_MS (ads1115_conversion_ms[PIVOT_PIP_ADS1115_DATA_RATE])
 
 // Settings, with the defaults of the mecha,pivot-pip devicetree binding
 #ifndef PIVOT_PIP_FULL_SCALE

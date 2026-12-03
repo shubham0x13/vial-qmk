@@ -18,4 +18,6 @@
 // Pivot Pip pointing stick: settings of the ZMK firmware (the others keep the
 // defaults of the mecha,pivot-pip binding, see pivot_pip.c)
 #define PIVOT_PIP_FULL_SCALE 80
+#define PIVOT_PIP_POLL_PERIOD_MS 4
+#define PIVOT_PIP_ADS1115_DATA_RATE 7 // 860 samples per second
 #define POINTING_DEVICE_INVERT_Y
