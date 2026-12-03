@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <ch.h>
+#include <hal.h>
 #include "hardware_id.h"
 
 __attribute__((weak)) hardware_id_t get_hardware_id(void) {
@@ -15,6 +16,14 @@ __attribute__((weak)) hardware_id_t get_hardware_id(void) {
     id.data[0] = (uint32_t)(*((uint32_t *)UID_BASE));
     id.data[1] = (uint32_t)(*((uint32_t *)(UID_BASE + 4)));
     id.data[2] = (uint32_t)(*((uint32_t *)(UID_BASE + 8)));
+#elif defined(MCU_KINETIS)
+    // Unique identification registers of the SIM
+    id.data[0] = SIM->UIDL;
+    id.data[1] = SIM->UIDML;
+    id.data[2] = SIM->UIDMH;
+#    if !defined(KL2x)
+    id.data[3] = SIM->UIDH;
+#    endif
 #endif
     return id;
 }
