@@ -2,7 +2,7 @@
 
 The keyboard extension of the Mecha Comet, a modular open-source Linux handheld: 46 keys with dome switches and a five-way switch, an NXP MCXC243 microcontroller and USB.
 
-* Keyboard Maintainer: [Shubham Patel](https://github.com/shubham0x13)
+* Keyboard Maintainer: [Mecha Systems](https://github.com/mecha-org)
 * Hardware Supported: Comet Keyboard Extension (NXP MCXC243)
 * Hardware Availability: Mecha Systems
 

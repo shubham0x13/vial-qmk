@@ -1,7 +1,7 @@
 {
     "manufacturer": "Mecha Systems",
     "keyboard_name": "Comet Keyboard Extension",
-    "maintainer": "shubham0x13",
+    "maintainer": "mecha-org",
     "bootloader": "nxp-rom",
     "bootmagic": {
         "matrix": [4, 0]
