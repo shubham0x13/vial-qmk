@@ -4,9 +4,9 @@
 #include QMK_KEYBOARD_H
 
 // Bootloader configuration area (BCA) of the ROM bootloader, at 0x3C0 (MCXC243
-// reference manual, section 13.3.2, table 13-3). The USB strings are set and
-// only USB is enabled; the other fields keep their defaults (0xFF: 5 s
-// detection timeout, VID/PID 15A2:0073).
+// reference manual, section 13.3.2, table 13-3). The USB strings, the enabled
+// peripherals and the peripheral detection timeout are set; the other fields
+// keep their defaults (0xFF: VID/PID 15A2:0073).
 #define BCA_USB_STRING(name, str)                           \
     static const struct {                                   \
         uint8_t  bLength;                                   \
@@ -77,12 +77,16 @@ _Static_assert(offsetof(bootloader_config_t, clock_flags) == 0x1C, "BCA clockFla
 // enabled_peripherals: USB only, the interface used for flashing. With SPI
 // enabled, spurious data on its pins can make the ROM select SPI and shut down
 // USB (ERR009457).
+//
+// peripheral_detection_timeout: 2 s instead of the default 5 s. The ROM starts
+// the firmware when no host has communicated with it by then, as after the
+// reset that ends flashing; once a host enumerates it, it stays until reset.
 __attribute__((section(".bootloader_config"), used)) static const bootloader_config_t bootloader_config = {
     .tag                          = {'k', 'c', 'f', 'g'},
     .reserved_04                  = {[0 ... 11] = 0xFF},
     .enabled_peripherals          = 0x10,
     .i2c_slave_address            = 0xFF,
-    .peripheral_detection_timeout = 0xFFFF,
+    .peripheral_detection_timeout = 2000,
     .usb_vid                      = 0x15A2,
     .usb_pid                      = 0x0073,
     .usb_strings                  = &bca_usb_strings,
