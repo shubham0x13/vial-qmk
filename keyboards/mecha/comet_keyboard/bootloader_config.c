@@ -4,9 +4,23 @@
 #include QMK_KEYBOARD_H
 
 // Bootloader configuration area (BCA) of the ROM bootloader, at 0x3C0 (MCXC243
-// reference manual, section 13.3.2, table 13-3). The USB strings, the enabled
-// peripherals and the peripheral detection timeout are set; the other fields
-// keep their defaults (0xFF: VID/PID 15A2:0073).
+// reference manual, section 13.3.2, table 13-3).
+
+// NXP default IDs. Replace them with the assigned bootloader VID and PID.
+#define BCA_USB_VID 0x15A2
+#define BCA_USB_PID 0x0073
+
+// Only USB (bit 4), the interface used for flashing. With SPI enabled, spurious
+// data on its pins can make the ROM select SPI and shut down USB (ERR009457).
+#define BCA_ENABLED_PERIPHERALS (1 << 4)
+
+// 2 s instead of the ROM default of 5 s. The ROM starts the firmware when no
+// host has communicated with it by then, as after the reset that ends flashing.
+#define BCA_PERIPHERAL_DETECTION_TIMEOUT_MS 2000
+
+// A field with all bits set keeps the ROM default.
+#define BCA_DEFAULT_U8 0xFF
+
 #define BCA_USB_STRING(name, str)                           \
     static const struct {                                   \
         uint8_t  bLength;                                   \
@@ -74,23 +88,16 @@ _Static_assert(offsetof(bootloader_config_t, usb_vid) == 0x14, "BCA usbVid offse
 _Static_assert(offsetof(bootloader_config_t, usb_strings) == 0x18, "BCA usbStringsPointer offset");
 _Static_assert(offsetof(bootloader_config_t, clock_flags) == 0x1C, "BCA clockFlags offset");
 
-// enabled_peripherals: USB only, the interface used for flashing. With SPI
-// enabled, spurious data on its pins can make the ROM select SPI and shut down
-// USB (ERR009457).
-//
-// peripheral_detection_timeout: 2 s instead of the default 5 s. The ROM starts
-// the firmware when no host has communicated with it by then, as after the
-// reset that ends flashing; once a host enumerates it, it stays until reset.
 __attribute__((section(".bootloader_config"), used)) static const bootloader_config_t bootloader_config = {
     .tag                          = {'k', 'c', 'f', 'g'},
-    .reserved_04                  = {[0 ... 11] = 0xFF},
-    .enabled_peripherals          = 0x10,
-    .i2c_slave_address            = 0xFF,
-    .peripheral_detection_timeout = 2000,
-    .usb_vid                      = 0x15A2,
-    .usb_pid                      = 0x0073,
+    .reserved_04                  = {[0 ... 11] = BCA_DEFAULT_U8},
+    .enabled_peripherals          = BCA_ENABLED_PERIPHERALS,
+    .i2c_slave_address            = BCA_DEFAULT_U8,
+    .peripheral_detection_timeout = BCA_PERIPHERAL_DETECTION_TIMEOUT_MS,
+    .usb_vid                      = BCA_USB_VID,
+    .usb_pid                      = BCA_USB_PID,
     .usb_strings                  = &bca_usb_strings,
-    .clock_flags                  = 0xFF,
-    .clock_divider                = 0xFF,
-    .reserved_1e                  = {[0 ... 33] = 0xFF},
+    .clock_flags                  = BCA_DEFAULT_U8,
+    .clock_divider                = BCA_DEFAULT_U8,
+    .reserved_1e                  = {[0 ... 33] = BCA_DEFAULT_U8},
 };
